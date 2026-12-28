@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from bs4 import BeautifulSoup
 
-URL = "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html"
+
 
 def get_price(url):
     response = requests.get(url, timeout=10)
@@ -29,10 +29,21 @@ def save_price(url, price):
     conn.commit()
     conn.close()
 
+def get_history(url):
+    conn = sqlite3.connect("prices.db")
+    rows = conn.execute(
+        "SELECT price_pence, checked_at FROM prices WHERE url = ? ORDER BY checked_at",
+        (url,),
+    ).fetchall()
+    conn.close()
+    return rows
+
 
 if __name__ == "__main__":
+    URL = "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html"
     price = get_price(URL)
     save_price(URL, price)
     print("Saved", price)
-
+    for price_pence, checked_at in get_history(URL):
+        print(checked_at, f"£{price_pence / 100:.2f}")
 
