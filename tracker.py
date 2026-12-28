@@ -19,31 +19,39 @@ def init_db():
         CREATE TABLE IF NOT EXISTS products (
             id INTEGER PRIMARY KEY,
             url TEXT NOT NULL UNIQUE
+            name TEXT NOT NULL
         )
     """)
     conn.commit()
     conn.close()
 
-def add_product(url):
+def add_product(url, name):
     conn = sqlite3.connect("prices.db")
-    conn.execute("INSERT OR IGNORE INTO products (url) VALUES (?)", (url,))
+    conn.execute("INSERT OR IGNORE INTO products (url, name) VALUES (?, ?)", (url, name))
     conn.commit()
     conn.close()
 
 
 def get_products():
     conn = sqlite3.connect("prices.db")
-    rows = conn.execute("SELECT id, url FROM products ORDER BY id").fetchall()
+    rows = conn.execute("SELECT id, url, name FROM products ORDER BY id").fetchall()
     conn.close()
     return rows
 
-def get_price(url):
+def get_details(url):
     response = requests.get(url, timeout=10)
     response.raise_for_status()
     page = BeautifulSoup(response.content, "html.parser")
-    if page.select_one(".price_color") is None:
+    price_tag = page.select_one(".price_color")
+    if price_tag is None:
         raise ValueError("No price found on that page for this website")
-    return Decimal((page.select_one(".price_color").text)[1:]) #gets rid of the first char
+    name = page.select_one("h1").text
+    return name, Decimal(price_tag.text.replace("£", ""))
+
+
+def get_price(url):
+    name, price = get_details(url)
+    return price
 
 def save_price(url, price):
     conn = sqlite3.connect("prices.db")  # creates the file if it doesn't exist

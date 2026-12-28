@@ -1,6 +1,6 @@
 import requests
 from fastapi import FastAPI, HTTPException
-from tracker import add_product, get_history, get_price, get_products, init_db, save_price
+from tracker import add_product, get_history, get_price, get_products, init_db, save_price, get_details
 
 app = FastAPI()
 init_db()
@@ -25,12 +25,22 @@ def check(url: str):
 
 @app.post("/products")
 def create_product(url: str):
-    add_product(url)
-    return {"url": url}
+    try:
+        name, price = get_details(url)
+    except requests.RequestException:
+        raise HTTPException(status_code=502, detail="Could not fetch that page")
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error))
+    add_product(url, name)
+    save_price(url, price)
+    return {"url": url, "name": name, "price_pence": int(price * 100)}
 
 
 @app.get("/products")
 def list_products():
-    return [{"id": product_id, "url": url} for product_id, url in get_products()]
+    return [
+        {"id": product_id, "url": url, "name": name}
+        for product_id, url, name in get_products()
+    ]
 
 
