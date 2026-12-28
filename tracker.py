@@ -10,7 +10,9 @@ def get_price(url):
     response = requests.get(url, timeout=10)
     response.raise_for_status()
     page = BeautifulSoup(response.content, "html.parser")
-    return Decimal((page.select_one(".price_color").text)[1:]) #gets rid of the first charw
+    if page.select_one(".price_color") is None:
+        raise ValueError("No price found on that page for this website")
+    return Decimal((page.select_one(".price_color").text)[1:]) #gets rid of the first char
 
 def save_price(url, price):
     conn = sqlite3.connect("prices.db")  # creates the file if it doesn't exist
