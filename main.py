@@ -1,9 +1,9 @@
 import requests
 from fastapi import FastAPI, HTTPException
-from tracker import get_history, get_price, save_price
+from tracker import add_product, get_history, get_price, get_products, init_db, save_price
 
 app = FastAPI()
-
+init_db()
 @app.get("/history")
 def history(url: str):
     rows = get_history(url)
@@ -23,6 +23,14 @@ def check(url: str):
     save_price(url, price)
     return {"url": url,"price_pence": int(price * 100)}
 
+@app.post("/products")
+def create_product(url: str):
+    add_product(url)
+    return {"url": url}
 
+
+@app.get("/products")
+def list_products():
+    return [{"id": product_id, "url": url} for product_id, url in get_products()]
 
 
