@@ -18,7 +18,7 @@ def init_db():
     conn.execute("""
         CREATE TABLE IF NOT EXISTS products (
             id INTEGER PRIMARY KEY,
-            url TEXT NOT NULL UNIQUE
+            url TEXT NOT NULL UNIQUE,
             name TEXT NOT NULL
         )
     """)

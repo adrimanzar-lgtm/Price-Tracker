@@ -1,6 +1,6 @@
 import requests
 from fastapi import FastAPI, HTTPException
-from tracker import add_product, get_history, get_price, get_products, init_db, save_price, get_details
+from tracker import add_product, get_history, get_price, get_products, init_db, save_price, get_details, check_all
 
 app = FastAPI()
 init_db()
@@ -43,4 +43,6 @@ def list_products():
         for product_id, url, name in get_products()
     ]
 
-
+@app.post("/check-all")
+def check_all_products():
+    return check_all()
