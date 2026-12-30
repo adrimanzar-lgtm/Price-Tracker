@@ -82,6 +82,19 @@ def check_all():
             results.append({"name": name, "price_pence": None, "error": str(error)})
     return results
 
+def get_products_with_prices():
+    conn = sqlite3.connect("prices.db")
+    rows = conn.execute("""
+        SELECT id, url, name,
+            (SELECT price_pence FROM prices
+             WHERE prices.url = products.url
+             ORDER BY checked_at DESC
+             LIMIT 1)
+        FROM products
+        ORDER BY id
+    """).fetchall()
+    conn.close()
+    return rows
 
 
 if __name__ == "__main__":

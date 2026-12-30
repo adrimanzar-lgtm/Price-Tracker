@@ -39,8 +39,8 @@ def create_product(url: str):
 @app.get("/products")
 def list_products():
     return [
-        {"id": product_id, "url": url, "name": name}
-        for product_id, url, name in get_products()
+        {"id": product_id, "url": url, "name": name, "latest_price_pence": price_pence}
+        for product_id, url, name, price_pence in get_products_with_prices()
     ]
 
 @app.post("/check-all")
