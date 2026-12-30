@@ -71,6 +71,17 @@ def get_history(url):
     conn.close()
     return rows
 
+def check_all():
+    results = []
+    for product_id, url, name in get_products():
+        try:
+            price = get_price(url)
+            save_price(url, price)
+            results.append({"name": name, "price_pence": int(price * 100), "error": None})
+        except Exception as error:
+            results.append({"name": name, "price_pence": None, "error": str(error)})
+    return results
+
 
 
 if __name__ == "__main__":
