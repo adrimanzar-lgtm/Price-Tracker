@@ -1,9 +1,25 @@
 import requests
 from fastapi import FastAPI, HTTPException
 from tracker import add_product, get_history, get_price, get_products_with_prices, init_db, save_price, get_details, check_all
+from contextlib import asynccontextmanager
+from apscheduler.schedulers.background import BackgroundScheduler
 
-app = FastAPI()
+
+def scheduled_check():
+    print("Scheduled check:", check_all())
+
+@asynccontextmanager
+async def lifespan(app):
+    init_db()
+    scheduler = BackgroundScheduler()
+    scheduler.add_job(scheduled_check, "interval", seconds=120)
+    scheduler.start()
+    yield
+    scheduler.shutdown()
+
+app = FastAPI(lifespan=lifespan)
 init_db()
+
 @app.get("/history")
 def history(url: str):
     rows = get_history(url)
